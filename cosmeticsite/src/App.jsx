@@ -1,5 +1,6 @@
 import Footer from "./components/Footer/Footer";
 import Navbar from "./components/Navbar/Navbar";
+import WhatsAppButton from "./components/WhatsAppButton/WhatsAppButton";
 import { useBooking } from "./hooks/useBooking";
 import Booking from "./sections/Booking/Booking";
 import FAQ from "./sections/FAQ/FAQ";
@@ -52,6 +53,8 @@ export default function App() {
       </main>
 
       <Footer />
+
+      <WhatsAppButton selectedServices={booking.formData.services} />
     </div>
   );
 }

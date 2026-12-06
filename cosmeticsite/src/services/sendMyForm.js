@@ -1,37 +1,28 @@
 import { FORM_CONFIG, isFormEndpointConfigured } from "../config/formConfig";
 
 /**
- * Removes empty strings, nullish values, and empty nested objects
- * so only populated booking details are transmitted.
+ * Removes empty strings and nullish values so only populated
+ * booking details are transmitted as flat top-level fields.
  */
-function pruneEmptyFields(value) {
-  if (Array.isArray(value)) {
-    return value.filter((item) => item !== undefined && item !== null && item !== "");
-  }
-
-  if (value && typeof value === "object") {
-    const cleaned = {};
-    for (const [key, entry] of Object.entries(value)) {
-      const pruned = pruneEmptyFields(entry);
-      if (
-        pruned !== undefined &&
-        pruned !== null &&
-        pruned !== "" &&
-        !(Array.isArray(pruned) && pruned.length === 0) &&
-        !(typeof pruned === "object" && !Array.isArray(pruned) && Object.keys(pruned).length === 0)
-      ) {
-        cleaned[key] = pruned;
-      }
+function pruneEmptyFields(record) {
+  const cleaned = {};
+  for (const [key, value] of Object.entries(record)) {
+    if (value === undefined || value === null) continue;
+    if (typeof value === "string") {
+      const trimmed = value.trim();
+      if (!trimmed) continue;
+      cleaned[key] = trimmed;
+      continue;
     }
-    return cleaned;
+    cleaned[key] = value;
   }
-
-  return typeof value === "string" ? value.trim() : value;
+  return cleaned;
 }
 
 /**
- * Builds the structured SendMyForm appointment request payload
- * from the validated booking form state.
+ * Builds a flat, SendMyForm-friendly appointment request payload containing
+ * every field collected across Steps 1 to 4 (no nested objects that stringify
+ * as [object Object]).
  */
 export function buildBookingPayload(formData) {
   const resolvedLocality =
@@ -39,64 +30,64 @@ export function buildBookingPayload(formData) {
       ? `Other (${formData.customLocality.trim()})`
       : formData.locality;
 
+  const servicesText = Array.isArray(formData.services)
+    ? formData.services.filter(Boolean).join(", ")
+    : String(formData.services || "");
+
+  const peopleCount = Number(formData.numberOfPeople) || 1;
+  const altTime = formData.alternativeTime?.trim();
+  const email = formData.email?.trim();
+  const instructions = formData.additionalInstructions?.trim();
+
+  const summaryLines = [
+    `Services: ${servicesText}`,
+    `Occasion: ${formData.occasion}`,
+    `Number of People: ${peopleCount}`,
+    `Preferred Date: ${formData.preferredDate}`,
+    `Preferred Time: ${formData.preferredTime}`,
+    altTime ? `Alternative Time: ${altTime}` : null,
+    `Location Preference: ${formData.locationType}`,
+    `Patna Locality: ${resolvedLocality}`,
+    `Full Address: ${formData.fullAddress.trim()}`,
+    `Customer Name: ${formData.fullName.trim()}`,
+    `Mobile Number: ${formData.phone.trim()}`,
+    email ? `Email: ${email}` : null,
+    instructions ? `Additional Instructions: ${instructions}` : null,
+    `Status: ${FORM_CONFIG.submissionStatus}`,
+  ].filter(Boolean);
+
   const rawPayload = {
     formType: FORM_CONFIG.formType,
     submissionStatus: FORM_CONFIG.submissionStatus,
-    // Standard top-level summary fields help SendMyForm notifications read cleanly
-    name: formData.fullName,
-    email: formData.email,
-    phone: formData.phone,
     subject: `SAJNA Appointment Request — ${formData.occasion} (${formData.preferredDate})`,
-    customer: {
-      fullName: formData.fullName,
-      phone: formData.phone,
-      email: formData.email,
-    },
-    booking: {
-      services: formData.services,
-      occasion: formData.occasion,
-      numberOfPeople: Number(formData.numberOfPeople) || 1,
-      preferredDate: formData.preferredDate,
-      preferredTime: formData.preferredTime,
-      alternativeTime: formData.alternativeTime,
-      locationType: formData.locationType,
-      locality: resolvedLocality,
-      fullAddress: formData.fullAddress,
-      additionalInstructions: formData.additionalInstructions,
-    },
+    name: formData.fullName,
+    phone: formData.phone,
+    email: formData.email,
+    services: servicesText,
+    occasion: formData.occasion,
+    numberOfPeople: peopleCount,
+    preferredDate: formData.preferredDate,
+    preferredTime: formData.preferredTime,
+    alternativeTime: formData.alternativeTime,
+    locationType: formData.locationType,
+    locality: resolvedLocality,
+    fullAddress: formData.fullAddress,
+    additionalInstructions: formData.additionalInstructions,
+    message: summaryLines.join("\n"),
   };
 
   return pruneEmptyFields(rawPayload);
 }
 
 /**
- * Converts a structured payload into multipart/form-data as a documented
+ * Converts a flat payload into multipart/form-data as a documented
  * compatibility fallback if a JSON fetch encounters a CORS preflight block.
  */
 function buildMultipartFallbackBody(payload) {
   const formData = new FormData();
-  formData.append("formType", payload.formType);
-  formData.append("submissionStatus", payload.submissionStatus);
-  formData.append("name", payload.customer.fullName);
-  formData.append("phone", payload.customer.phone);
-  if (payload.customer.email) {
-    formData.append("email", payload.customer.email);
+  for (const [key, value] of Object.entries(payload)) {
+    formData.append(key, String(value));
   }
-  formData.append("services", payload.booking.services.join(", "));
-  formData.append("occasion", payload.booking.occasion);
-  formData.append("numberOfPeople", String(payload.booking.numberOfPeople));
-  formData.append("preferredDate", payload.booking.preferredDate);
-  formData.append("preferredTime", payload.booking.preferredTime);
-  if (payload.booking.alternativeTime) {
-    formData.append("alternativeTime", payload.booking.alternativeTime);
-  }
-  formData.append("locationType", payload.booking.locationType);
-  formData.append("locality", payload.booking.locality);
-  formData.append("fullAddress", payload.booking.fullAddress);
-  if (payload.booking.additionalInstructions) {
-    formData.append("additionalInstructions", payload.booking.additionalInstructions);
-  }
-  formData.append("payloadJson", JSON.stringify(payload));
   return formData;
 }
 

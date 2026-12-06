@@ -176,7 +176,7 @@ export function useBooking() {
         numberOfPeople: normalizedData.numberOfPeople,
         preferredDate: normalizedData.preferredDate,
         preferredTime: normalizedData.preferredTime,
-        locality: payload.booking.locality,
+        locality: payload.locality,
         fullName: normalizedData.fullName.trim(),
         phone: normalizedData.phone,
       });
