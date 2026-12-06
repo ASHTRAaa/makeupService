@@ -1,0 +1,154 @@
+.hero {
+  position: relative;
+  padding: 56px 0 76px;
+  overflow: hidden;
+  background: radial-gradient(circle at 85% 20%, rgba(184, 134, 59, 0.14), transparent 45%),
+    linear-gradient(180deg, var(--bg-ivory) 0%, var(--bg-champagne) 100%);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  align-items: center;
+  gap: 52px;
+}
+
+.hero-title {
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4.8vw, 4.1rem);
+  font-weight: 600;
+  line-height: 1.06;
+  color: var(--ink-primary);
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--brand-sindoor);
+}
+
+.hero-lead {
+  margin: 0 0 30px;
+  max-width: 560px;
+  font-size: 1.05rem;
+  color: var(--ink-secondary);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 36px;
+}
+
+.hero-assurances {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.hero-assurance-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.hero-assurance-item svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--brand-sindoor);
+}
+
+.hero-assurance-item strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+}
+
+.hero-assurance-item span {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.hero-visual {
+  position: relative;
+}
+
+.hero-frame {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid rgba(184, 134, 59, 0.35);
+  box-shadow: var(--shadow-elevated);
+  background-color: var(--bg-tint);
+  aspect-ratio: 4 / 4.4;
+}
+
+.hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.hero-floating-card {
+  position: absolute;
+  left: -22px;
+  bottom: 24px;
+  max-width: 310px;
+  padding: 15px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 253, 249, 0.95);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+.hero-floating-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand-gold);
+  margin-bottom: 4px;
+}
+
+.hero-floating-text {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+@media (max-width: 960px) {
+  .hero {
+    padding: 36px 0 60px;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .hero-frame {
+    aspect-ratio: 16 / 11;
+  }
+
+  .hero-floating-card {
+    left: 16px;
+    bottom: 16px;
+  }
+}
+
+@media (max-width: 580px) {
+  .hero-assurances {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+}
